@@ -1,0 +1,11 @@
+# Rapports générés par les scripts
+reports/*.html
+
+# Secrets : ne jamais les versionner
+.env
+*.pfx
+*.key
+*.pem
+
+# Éditeur
+.vscode/
