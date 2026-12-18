@@ -1,1 +1,1 @@
-gci C:\Windows
+Get-ChildItem C:\Windows
