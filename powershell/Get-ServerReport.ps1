@@ -108,7 +108,8 @@ $fragments = foreach ($computer in $ComputerName) {
     }
 }
 
-$css = @'
+$head = @'
+<title>Server report</title>
 <style>
 body { font-family: Segoe UI, sans-serif; margin: 2em; }
 table { border-collapse: collapse; }
@@ -122,5 +123,5 @@ $body = @('<h1>Server report</h1>') + $fragments
 
 $path = Join-Path -Path $OutputPath -ChildPath "ServerReport_$(Get-Date -Format 'yyyy-MM-dd').html"
 Write-Verbose "Writing report to $path"
-ConvertTo-Html -Head $css -Title 'Server report' -Body $body | Set-Content -Path $path -Encoding UTF8
+ConvertTo-Html -Head $head -Body $body | Set-Content -Path $path -Encoding UTF8
 $path
