@@ -1,3 +1,37 @@
+<#
+.SYNOPSIS
+Creates an HTML health report for one or more Windows computers.
+
+.DESCRIPTION
+Collects system, memory, disk and stopped automatic service information
+with CIM, then writes one HTML report. A computer that cannot be reached
+appears as an error in the report and does not stop the script.
+
+.PARAMETER ComputerName
+One or more computer names. Default: localhost.
+
+.PARAMETER OutputPath
+Existing folder where the report is saved.
+
+.PARAMETER DiskWarningPercent
+A disk is flagged WARNING when its free space is below this percentage (1-99).
+Default: 15.
+
+.EXAMPLE
+.\Get-ServerReport.ps1 -OutputPath .\reports
+
+Creates a report for the local computer.
+
+.EXAMPLE
+.\Get-ServerReport.ps1 -ComputerName SRV01, DC01 -OutputPath .\reports -DiskWarningPercent 20
+
+Creates a report for two servers with a 20 % disk threshold.
+
+.OUTPUTS
+System.String. The path of the HTML report.
+#>
+
+
 [CmdletBinding()]
 param(
     [ValidateNotNullOrEmpty()]
