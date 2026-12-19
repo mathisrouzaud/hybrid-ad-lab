@@ -27,6 +27,15 @@ Creates a report for the local computer.
 
 Creates a report for two servers with a 20 % disk threshold.
 
+.PARAMETER Credential
+Account used for remote computers. Ignored for the local computer.
+Default: the current user.
+
+.EXAMPLE
+.\Get-ServerReport.ps1 -ComputerName SRV01 -OutputPath .\reports -Credential (Get-Credential)
+
+Asks for an account, then uses it to connect to SRV01.
+
 .OUTPUTS
 System.String. The path of the HTML report.
 #>
@@ -45,7 +54,9 @@ param(
     [string]$OutputPath,
 
     [ValidateRange(1, 99)]
-    [int]$DiskWarningPercent = 15
+    [int]$DiskWarningPercent = 15,
+
+    [pscredential]$Credential
 )
 
 $threshold = $DiskWarningPercent
@@ -59,7 +70,9 @@ $fragments = foreach ($computer in $ComputerName) {
 
     try {
         if ($computer -notin 'localhost', '.', $env:COMPUTERNAME) {
-            $session = New-CimSession -ComputerName $computer -ErrorAction Stop
+            $sessionParams = @{ ComputerName = $computer; ErrorAction = 'Stop' }
+            if ($Credential) { $sessionParams.Credential = $Credential }
+            $session = New-CimSession @sessionParams
             $cim.CimSession = $session
         }
 
@@ -96,7 +109,7 @@ $fragments = foreach ($computer in $ComputerName) {
 
         $system | ConvertTo-Html -Fragment -As List -PreContent '<h3>System</h3>'
         $memory | ConvertTo-Html -Fragment -As List -PreContent '<h3>Memory</h3>'
-        $disks | ConvertTo-Html -Fragment -PreContent '<h3>Disks</h3>'
+        ($disks | ConvertTo-Html -Fragment -PreContent '<h3>Disks</h3>') -replace '<td>WARNING</td>', '<td class="warning">WARNING</td>'
         $services | ConvertTo-Html -Fragment -PreContent '<h3>Stopped automatic services</h3>'
     }
     catch {
@@ -108,19 +121,21 @@ $fragments = foreach ($computer in $ComputerName) {
     }
 }
 
-$css = @'
+$head = @'
+<title>Server report</title>
 <style>
 body { font-family: Segoe UI, sans-serif; margin: 2em; }
 table { border-collapse: collapse; }
 th, td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
 th { background: #eee; }
+.warning { background: #ffd6d6; color: #b00020; font-weight: bold; }
 .error { color: #b00020; font-weight: bold; }
 </style>
 '@
 
 $body = @('<h1>Server report</h1>') + $fragments
 
-$path = Join-Path -Path $OutputPath -ChildPath "ServerReport_$(Get-Date -Format 'yyyy-MM-dd').html"
+$path = Join-Path -Path $OutputPath -ChildPath "ServerReport_$(Get-Date -Format 'yyyy-MM-dd_HHmmss').html"
 Write-Verbose "Writing report to $path"
-ConvertTo-Html -Head $css -Title 'Server report' -Body $body | Set-Content -Path $path -Encoding UTF8
+ConvertTo-Html -Head $head -Body $body | Set-Content -Path $path -Encoding UTF8
 $path
