@@ -96,7 +96,7 @@ $fragments = foreach ($computer in $ComputerName) {
 
         $system | ConvertTo-Html -Fragment -As List -PreContent '<h3>System</h3>'
         $memory | ConvertTo-Html -Fragment -As List -PreContent '<h3>Memory</h3>'
-        $disks | ConvertTo-Html -Fragment -PreContent '<h3>Disks</h3>'
+        ($disks | ConvertTo-Html -Fragment -PreContent '<h3>Disks</h3>') -replace '<td>WARNING</td>', '<td class="warning">WARNING</td>'
         $services | ConvertTo-Html -Fragment -PreContent '<h3>Stopped automatic services</h3>'
     }
     catch {
@@ -115,6 +115,7 @@ body { font-family: Segoe UI, sans-serif; margin: 2em; }
 table { border-collapse: collapse; }
 th, td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
 th { background: #eee; }
+.warning { background: #ffd6d6; color: #b00020; font-weight: bold; }
 .error { color: #b00020; font-weight: bold; }
 </style>
 '@
