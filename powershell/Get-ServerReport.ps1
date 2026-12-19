@@ -121,7 +121,7 @@ th { background: #eee; }
 
 $body = @('<h1>Server report</h1>') + $fragments
 
-$path = Join-Path -Path $OutputPath -ChildPath "ServerReport_$(Get-Date -Format 'yyyy-MM-dd').html"
+$path = Join-Path -Path $OutputPath -ChildPath "ServerReport_$(Get-Date -Format 'yyyy-MM-dd_HHmmss').html"
 Write-Verbose "Writing report to $path"
 ConvertTo-Html -Head $head -Body $body | Set-Content -Path $path -Encoding UTF8
 $path
