@@ -27,6 +27,15 @@ Creates a report for the local computer.
 
 Creates a report for two servers with a 20 % disk threshold.
 
+.PARAMETER Credential
+Account used for remote computers. Ignored for the local computer.
+Default: the current user.
+
+.EXAMPLE
+.\Get-ServerReport.ps1 -ComputerName SRV01 -OutputPath .\reports -Credential (Get-Credential)
+
+Asks for an account, then uses it to connect to SRV01.
+
 .OUTPUTS
 System.String. The path of the HTML report.
 #>
@@ -45,7 +54,9 @@ param(
     [string]$OutputPath,
 
     [ValidateRange(1, 99)]
-    [int]$DiskWarningPercent = 15
+    [int]$DiskWarningPercent = 15,
+
+    [pscredential]$Credential
 )
 
 $threshold = $DiskWarningPercent
@@ -59,7 +70,9 @@ $fragments = foreach ($computer in $ComputerName) {
 
     try {
         if ($computer -notin 'localhost', '.', $env:COMPUTERNAME) {
-            $session = New-CimSession -ComputerName $computer -ErrorAction Stop
+            $sessionParams = @{ ComputerName = $computer; ErrorAction = 'Stop' }
+            if ($Credential) { $sessionParams.Credential = $Credential }
+            $session = New-CimSession @sessionParams
             $cim.CimSession = $session
         }
 
